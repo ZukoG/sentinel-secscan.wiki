@@ -1,0 +1,175 @@
+# Architecture
+
+## Component view
+```mermaid
+flowchart TB
+    subgraph Client["Client Layer"]
+        FE["React Frontend"]
+    end
+
+    subgraph App["Application Layer (Spring Boot)"]
+        API["REST API / Controllers"]
+        AUTH["Auth Module (JWT + BCrypt)"]
+        SCAN["Scan Service"]
+        ENGINE["Scanner Engine (Passive Checks)"]
+        SCORE["Scoring Service"]
+        REPORT["Report Service (PDF)"]
+    end
+
+    subgraph Data["Data Layer"]
+        DB[("PostgreSQL")]
+        FLYWAY["Flyway Migrations"]
+    end
+
+    subgraph Infra["Cloud / Infra Layer"]
+        DOCKER["Docker / Docker Compose"]
+        CI["GitHub Actions CI/CD (build, test, SAST, SCA)"]
+        TF["Terraform (IaC)"]
+        K8S["Kubernetes Manifests"]
+        MON["Monitoring (Prometheus/Grafana or Logs)"]
+    end
+
+    FE -->|HTTPS/JWT| API
+    API --> AUTH
+    API --> SCAN
+    SCAN --> ENGINE
+    SCAN --> SCORE
+    SCAN --> REPORT
+    SCAN --> DB
+    FLYWAY --> DB
+
+    DOCKER -.->|packages| App
+    CI -.->|builds & scans| App
+    TF -.->|provisions| K8S
+    K8S -.->|runs| App
+    MON -.->|observes| App
+```
+
+## Scanner engine design
+The scanner uses the Strategy pattern so new checks can be added without
+touching the engine itself: each check implements `ScanCheck`, and
+`ScannerEngine` just runs whatever checks are registered.
+
+```mermaid
+classDiagram
+    class ScanCheck {
+        <<interface>>
+        +run(Website website) Finding
+        +getName() String
+    }
+    class HttpsCheck { +run(Website website) Finding }
+    class SecurityHeadersCheck { +run(Website website) Finding }
+    class SslCertificateCheck { +run(Website website) Finding }
+    class HstsCheck { +run(Website website) Finding }
+    class CookieSecurityCheck { +run(Website website) Finding }
+    class RedirectAnalysisCheck { +run(Website website) Finding }
+    class ScannerEngine {
+        -List~ScanCheck~ checks
+        +runAll(Website website) List~Finding~
+    }
+    class ScoringService {
+        +calculateScore(List~Finding~ findings) int
+        +determineRiskRating(int score) RiskRating
+    }
+    class ReportService {
+        +generateReport(Scan scan) Report
+    }
+
+    ScanCheck <|.. HttpsCheck
+    ScanCheck <|.. SecurityHeadersCheck
+    ScanCheck <|.. SslCertificateCheck
+    ScanCheck <|.. HstsCheck
+    ScanCheck <|.. CookieSecurityCheck
+    ScanCheck <|.. RedirectAnalysisCheck
+    ScannerEngine o-- ScanCheck : uses many
+    ScannerEngine --> ScoringService : findings feed scoring
+    ScoringService --> ReportService : score feeds report
+```
+
+## Scan lifecycle
+```mermaid
+sequenceDiagram
+    actor User
+    participant Controller as ScanController
+    participant Service as ScanService
+    participant Engine as ScannerEngine
+    participant Check as ScanCheck (x N)
+    participant Scoring as ScoringService
+    participant Repo as ScanRepository
+    participant Report as ReportService
+
+    User->>Controller: POST /api/websites/{id}/scans
+    Controller->>Service: startScan(websiteId)
+    Service->>Repo: save(new Scan, status=IN_PROGRESS)
+    Service->>Engine: runAll(website)
+
+    loop for each registered check
+        Engine->>Check: run(website)
+        Check-->>Engine: Finding
+    end
+
+    Engine-->>Service: List<Finding>
+    Service->>Scoring: calculateScore(findings)
+    Scoring-->>Service: score, riskRating
+    Service->>Repo: save(findings, score, status=COMPLETED)
+    Service-->>Controller: Scan (completed)
+    Controller-->>User: 201 Created (scan summary)
+
+    User->>Controller: GET /api/scans/{id}/report
+    Controller->>Report: generateReport(scanId)
+    Report->>Repo: findScanWithFindings(scanId)
+    Repo-->>Report: Scan + Findings
+    Report-->>Controller: PDF report
+    Controller-->>User: 200 OK (application/pdf)
+```
+
+## Data model
+```mermaid
+erDiagram
+    USER ||--o{ WEBSITE : owns
+    WEBSITE ||--o{ SCAN : "is scanned in"
+    SCAN ||--o{ FINDING : produces
+    SCAN ||--|| REPORT : "generates"
+
+    USER {
+        bigint id PK
+        varchar email UK
+        varchar password_hash
+        varchar role
+        timestamp created_at
+    }
+    WEBSITE {
+        bigint id PK
+        bigint user_id FK
+        varchar url
+        timestamp added_at
+    }
+    SCAN {
+        bigint id PK
+        bigint website_id FK
+        varchar status
+        int overall_score
+        varchar risk_rating
+        timestamp started_at
+        timestamp completed_at
+    }
+    FINDING {
+        bigint id PK
+        bigint scan_id FK
+        varchar check_name
+        varchar severity
+        text description
+        text recommendation
+    }
+    REPORT {
+        bigint id PK
+        bigint scan_id FK
+        varchar pdf_path
+        timestamp generated_at
+    }
+```
+
+Implemented as JPA entities plus a Flyway migration on Day 2 (tracked in
+[issue #2](https://github.com/ZukoG/sentinel-secscan/issues/2)). See the
+[Requirements](Requirements) page for the SRS section this schema
+implements.

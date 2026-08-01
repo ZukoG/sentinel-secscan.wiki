@@ -1,0 +1,43 @@
+# Requirements
+
+This is a condensed summary. The full Software Requirements Specification
+lives in the repo at
+[`docs/SRS.md`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/SRS.md)
+and is the source of truth. If this page and that file ever disagree,
+trust the file and flag it for an update here.
+
+## Scope
+A registered user submits a website URL and receives a passive only
+security assessment: findings across several checks, an aggregate score
+and risk rating, and a downloadable PDF report. Users can view scan
+history and score trends over time.
+
+## Functional requirements by area
+| Area | Plan day | Summary |
+|---|---|---|
+| Authentication & accounts | Day 4 | Register/login with BCrypt hashed passwords, JWT issued on login, JWT required on all other endpoints |
+| Website management | Day 6 | Register, list, view, and remove websites; strict per-user ownership |
+| Scanner engine | Days 7 to 9 | Pluggable `ScanCheck` strategy interface run by `ScannerEngine`; checks for HTTPS usage, security headers, SSL/TLS certificate, HSTS, cookie security, redirect analysis |
+| Scoring | Day 11 | Aggregate numeric score computed from findings, mapped to a risk rating enum |
+| Scan orchestration & history | Days 12, 14 | Trigger a scan, track its status, view history and score trend per website |
+| Reporting | Day 13 | Generate and download a PDF report for a completed scan |
+
+## Non-functional requirements
+- **Safety (hard constraint):** never send anything beyond what a passive assessment requires, no fuzzing, brute forcing, injection, exploitation, or denial of service, under any configuration, ever.
+- **Auth security:** BCrypt password hashes, signed and time limited JWTs, no secrets committed to the repo.
+- **Data isolation:** a user can never read or modify another user's data.
+- **Extensibility:** new checks plug into the Strategy pattern without touching `ScannerEngine` or existing checks.
+- **Portability:** build and run instructions work on both Windows and Linux.
+- **Resilience:** one check failing must not crash the scan or the other checks' results.
+- **Deployability:** `docker-compose up` from a clean checkout, no manual setup beyond documented environment variables.
+
+## Out of scope (v1)
+- Active or offensive scanning of any kind. Permanent, not a v1 limitation.
+- Domain ownership verification for registered websites (accepted risk, to be documented in the threat model).
+- Admin/operator roles and multi-tenant organization accounts.
+- Real time or streaming scan progress.
+- Scanning targets on private or internal networks.
+
+## Open questions
+- Exact scoring weights per check and the score to risk rating band boundaries. Deferred to the Day 11 scoring engine work.
+- Scan execution model: synchronous request scoped versus a background job. Deferred to Day 12 scan orchestration work.

@@ -1,0 +1,52 @@
+# Build Plan
+
+A 21 day plan, one commit worthy chunk of work per day, grouped into 3
+milestones. Live status lives on the
+[Issues](https://github.com/ZukoG/sentinel-secscan/issues) and
+[Milestones](https://github.com/ZukoG/sentinel-secscan/milestones) boards.
+This page is the reference for what each day covers and why; check GitHub
+for whether it's actually done yet.
+
+## Week 1: Foundation & Core Domain (cyber-weighted)
+| Day | Focus | Elective | Tracking |
+|---|---|---|---|
+| 1 | Project scaffolding & SRS | Both | Done, merged via [PR #1](https://github.com/ZukoG/sentinel-secscan/pull/1) |
+| 2 | Database design & entities | Cyber | [#2](https://github.com/ZukoG/sentinel-secscan/issues/2) |
+| 3 | Containerize the dev environment | Cloud | [#3](https://github.com/ZukoG/sentinel-secscan/issues/3) |
+| 4 | Authentication (JWT + BCrypt) | Cyber | [#4](https://github.com/ZukoG/sentinel-secscan/issues/4) |
+| 5 | Basic CI pipeline | Cloud | [#5](https://github.com/ZukoG/sentinel-secscan/issues/5) |
+| 6 | Website management endpoints | Cyber | [#6](https://github.com/ZukoG/sentinel-secscan/issues/6) |
+| 7 | Scanner engine skeleton + Strategy pattern | Cyber | [#7](https://github.com/ZukoG/sentinel-secscan/issues/7) |
+
+## Week 2: Scanner Depth, Scoring, Reporting (cyber-weighted)
+| Day | Focus | Elective | Tracking |
+|---|---|---|---|
+| 8 | More passive checks (headers, SSL, HSTS) | Cyber | [#8](https://github.com/ZukoG/sentinel-secscan/issues/8) |
+| 9 | More passive checks + unit tests | Cyber | [#9](https://github.com/ZukoG/sentinel-secscan/issues/9) |
+| 10 | CI hardening: SAST + dependency scanning | Both | [#10](https://github.com/ZukoG/sentinel-secscan/issues/10) |
+| 11 | Scoring engine | Cyber | [#11](https://github.com/ZukoG/sentinel-secscan/issues/11) |
+| 12 | Scan orchestration + persistence | Cyber | [#12](https://github.com/ZukoG/sentinel-secscan/issues/12) |
+| 13 | Report generation (PDF) | Cyber | [#13](https://github.com/ZukoG/sentinel-secscan/issues/13) |
+| 14 | Historical comparison + trend endpoint | Cyber | [#14](https://github.com/ZukoG/sentinel-secscan/issues/14) |
+
+## Week 3: Cloud, Threat Modeling, Docs, and a Working Demo (cloud-weighted)
+Reviewers are grading a working demo, not a finished enterprise product.
+This week is ordered so the app is demo ready by Day 19, with Days 20 to
+21 reserved purely for polish and the video.
+
+| Day | Focus | Elective | Tracking |
+|---|---|---|---|
+| 15 | Threat model (STRIDE) | Cyber | [#15](https://github.com/ZukoG/sentinel-secscan/issues/15) |
+| 16 | Architecture Decision Records | Both | [#16](https://github.com/ZukoG/sentinel-secscan/issues/16) |
+| 17 | OpenAPI/Swagger documentation | Both | [#17](https://github.com/ZukoG/sentinel-secscan/issues/17) |
+| 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | [#18](https://github.com/ZukoG/sentinel-secscan/issues/18) |
+| 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | [#19](https://github.com/ZukoG/sentinel-secscan/issues/19) |
+| 20 | Roadmap, final README, demo script | Both | [#20](https://github.com/ZukoG/sentinel-secscan/issues/20) |
+| 21 | Record, upload, submit | Both | [#21](https://github.com/ZukoG/sentinel-secscan/issues/21) |
+
+## Notes
+- Day 18's Terraform/k8s work is scoped as documentation grade. It proves
+  IaC and orchestration understanding, but doesn't need to run against a
+  live cloud account unless there's spare time on Day 21.
+- If a day slips, the plan is to compress two days into one honest commit
+  rather than backfill fake daily activity.
