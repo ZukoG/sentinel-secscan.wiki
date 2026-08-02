@@ -11,7 +11,7 @@ for whether it's actually done yet.
 | Day | Focus | Elective | Tracking |
 |---|---|---|---|
 | 1 | Project scaffolding & SRS | Both | Done, merged via [PR #1](https://github.com/ZukoG/sentinel-secscan/pull/1) |
-| 2 | Database design & entities | Cyber | [#2](https://github.com/ZukoG/sentinel-secscan/issues/2) |
+| 2 | Database design & entities | Cyber | Done, merged via [PR #25](https://github.com/ZukoG/sentinel-secscan/pull/25) |
 | 3 | Containerize the dev environment | Cloud | [#3](https://github.com/ZukoG/sentinel-secscan/issues/3) |
 | 4 | Authentication (JWT + BCrypt) | Cyber | [#4](https://github.com/ZukoG/sentinel-secscan/issues/4) |
 | 5 | Basic CI pipeline | Cloud | [#5](https://github.com/ZukoG/sentinel-secscan/issues/5) |

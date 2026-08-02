@@ -169,7 +169,18 @@ erDiagram
     }
 ```
 
-Implemented as JPA entities plus a Flyway migration on Day 2 (tracked in
-[issue #2](https://github.com/ZukoG/sentinel-secscan/issues/2)). See the
-[Requirements](Requirements) page for the SRS section this schema
+This is the full target model. As of Day 2, `User`, `Website`, `Scan`, and
+`Finding` are implemented as JPA entities with a matching Flyway migration
+([PR #25](https://github.com/ZukoG/sentinel-secscan/pull/25)):
+[User.java](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/User.java),
+[Website.java](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/Website.java),
+[Scan.java](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/Scan.java),
+[Finding.java](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/Finding.java),
+[V1__init_schema.sql](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/resources/db/migration/V1__init_schema.sql).
+
+Two differences from the diagram above, both deliberate:
+- `REPORT` doesn't exist yet. It arrives with its own migration when report generation is built (Day 13).
+- `Scan.risk_rating` is a plain string column for now, not a `RiskRating` enum, since the scoring bands that would define its values are still an open question (see [Requirements](Requirements)) and `RiskRating` is itself a Day 11 file.
+
+See the [Requirements](Requirements) page for the SRS section this schema
 implements.

@@ -3,6 +3,7 @@
 ## Branching and PRs
 - Feature branches, then a pull request into `main`. Nothing gets pushed straight to `main`.
 - Every issue gets opened before the work starts, and referenced in the commit (`Closes #N` or `Refs #N`).
+- This applies even to small, incidental fixes found while working on something else, not just the planned day-by-day items. See issue #23 for an example: a one-line config fix still got its own issue and PR rather than being folded silently into other work.
 
 ## Commit style
 Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `ci:`, `test:`.

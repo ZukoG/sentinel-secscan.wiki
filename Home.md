@@ -18,8 +18,8 @@ Built as a combined submission for two university electives: Cybersecurity
 - [Contributing / Workflow](Contributing)
 
 ## Current status
-- Week 1, Day 1 complete: project scaffolded, [SRS](Requirements) written and merged via [PR #1](https://github.com/ZukoG/sentinel-secscan/pull/1).
-- Tracking is set up: 3 [milestones](https://github.com/ZukoG/sentinel-secscan/milestones), issues [#2 to #21](https://github.com/ZukoG/sentinel-secscan/issues) covering the rest of the 21 day build plan.
-- Next up: Day 2, core JPA entities and initial schema, tracked in [issue #2](https://github.com/ZukoG/sentinel-secscan/issues/2).
+- Week 1, Days 1 and 2 complete: project scaffolded, [SRS](Requirements) written, and GitHub tracking (3 milestones, issues [#2 to #21](https://github.com/ZukoG/sentinel-secscan/issues)) set up on Day 1. Core JPA entities and the initial Flyway migration landed on Day 2.
+- See the [Architecture](Architecture) page for the data model as actually implemented, and the [Build Plan](Build-Plan) page for what's done versus what's next.
+- Next up: Day 3, containerizing the dev environment with Docker Compose.
 
 For live, day-to-day progress, check the [Issues](https://github.com/ZukoG/sentinel-secscan/issues) and [Milestones](https://github.com/ZukoG/sentinel-secscan/milestones) boards rather than this wiki. This wiki covers the parts that don't change every day: what the project is, how it's built, and why.
