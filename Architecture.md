@@ -45,6 +45,16 @@ flowchart TB
     MON -.->|observes| App
 ```
 
+Of the infra layer, only `DOCKER` is implemented so far. As of Day 3,
+[infra/docker/Dockerfile](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker/Dockerfile)
+(multi-stage, built with the repo's own `mvnw`) and
+[infra/docker-compose.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker-compose.yml)
+(Postgres 16 + the app) exist and are verified working:
+`docker compose up --build` boots both containers, and the Day 2 migration
+applies cleanly against the real database. `CI`, `TF`, `K8S`, and `MON`
+are still just the target design, not yet built (see the
+[Build Plan](Build-Plan) for when each lands).
+
 ## Scanner engine design
 The scanner uses the Strategy pattern so new checks can be added without
 touching the engine itself: each check implements `ScanCheck`, and

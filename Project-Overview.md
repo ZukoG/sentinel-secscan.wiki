@@ -23,17 +23,20 @@ over time.
 ## Repo layout
 The plan is to keep the two electives separable: a `backend/` tree for the
 cybersecurity side and an `infra/` tree for the cloud side, so either can be
-reviewed without touching the other. As of Day 2 the Spring Boot scaffold
-still lives at the repo root (`src/main`, `src/test`, `pom.xml`), matching
-the default Maven layout. The `backend/` / `infra/` split gets introduced
-once infra work starts (Day 3, Docker Compose).
+reviewed without touching the other. As of Day 3, `infra/` exists and holds
+the Docker/Compose setup, while the Spring Boot app itself still lives at
+the repo root (`src/main`, `src/test`, `pom.xml`), matching the default
+Maven layout. A full `backend/` split isn't planned until it's actually
+needed, `infra/` is the half of the split that mattered for Day 3.
 
 ```
 docs/                                   SRS, threat model, API docs, deployment guide, ADRs
 src/main/java/.../domain/               core JPA entities and enums (Day 2)
 src/main/resources/db/migration/        Flyway migrations (Day 2)
 src/                                    Spring Boot application (current, root-level Maven layout)
-infra/                                  planned: Docker, Terraform, k8s manifests, CI config
+infra/docker/Dockerfile                 multi-stage build, mvnw-based (Day 3)
+infra/docker-compose.yml                Postgres + app for local dev (Day 3)
+infra/                                  Docker now, Terraform/k8s/CI config planned for later weeks
 ```
 
 ## Safety framing
