@@ -55,6 +55,27 @@ applies cleanly against the real database. `CI`, `TF`, `K8S`, and `MON`
 are still just the target design, not yet built (see the
 [Build Plan](Build-Plan) for when each lands).
 
+`AUTH` is implemented too, as of Day 4:
+[SecurityConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/config/SecurityConfig.java)
+(stateless, JWT-only, no form login or HTTP Basic),
+[JwtService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/auth/JwtService.java)
+(HS256 via `jjwt`),
+[JwtAuthenticationFilter](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/auth/JwtAuthenticationFilter.java),
+[AuthService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/auth/AuthService.java),
+and
+[AuthController](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/auth/AuthController.java).
+`/api/auth/register` and `/api/auth/login` are open, everything else
+requires a valid JWT.
+
+Worth noting for anyone else touching Spring Security config: `/error`
+must be explicitly permitted too. Spring Boot's internal error-forward
+re-enters the same security filter chain, so without that rule, any
+exception thrown by a permitted endpoint (e.g. a 409 on duplicate
+registration) gets masked behind a 401, since the forwarded request has no
+authenticated principal either. This cost a real debugging session on Day
+4, caught only because the auth flow was tested against a live stack
+rather than assumed correct from a clean compile.
+
 ## Scanner engine design
 The scanner uses the Strategy pattern so new checks can be added without
 touching the engine itself: each check implements `ScanCheck`, and

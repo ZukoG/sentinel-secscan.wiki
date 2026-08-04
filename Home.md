@@ -18,8 +18,8 @@ Built as a combined submission for two university electives: Cybersecurity
 - [Contributing / Workflow](Contributing)
 
 ## Current status
-- Week 1, Days 1 to 3 complete: project scaffolded and [SRS](Requirements) written (Day 1), core JPA entities and the initial Flyway migration added (Day 2), and the dev environment containerized with Docker Compose (Day 3), verified end to end: `docker compose up --build` boots Postgres and the app together, and the Day 2 migration applies cleanly against a real database.
-- See the [Architecture](Architecture) page for the data model and infra setup as actually implemented, and the [Build Plan](Build-Plan) page for what's done versus what's next.
-- Next up: Day 4, JWT authentication.
+- Week 1, Days 1 to 4 complete: project scaffolded and [SRS](Requirements) written (Day 1), core JPA entities and the initial Flyway migration added (Day 2), the dev environment containerized with Docker Compose (Day 3), and JWT authentication with BCrypt password hashing added (Day 4). All verified end to end against a real Postgres via `docker compose up --build`, no mocks: register, login, and a protected endpoint all behave correctly.
+- See the [Architecture](Architecture) page for the data model, infra setup, and auth flow as actually implemented, and the [Build Plan](Build-Plan) page for what's done versus what's next.
+- Next up: Day 5, a basic CI pipeline.
 
 For live, day-to-day progress, check the [Issues](https://github.com/ZukoG/sentinel-secscan/issues) and [Milestones](https://github.com/ZukoG/sentinel-secscan/milestones) boards rather than this wiki. This wiki covers the parts that don't change every day: what the project is, how it's built, and why.

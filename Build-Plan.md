@@ -13,7 +13,7 @@ for whether it's actually done yet.
 | 1 | Project scaffolding & SRS | Both | Done, merged via [PR #1](https://github.com/ZukoG/sentinel-secscan/pull/1) |
 | 2 | Database design & entities | Cyber | Done, merged via [PR #25](https://github.com/ZukoG/sentinel-secscan/pull/25) |
 | 3 | Containerize the dev environment | Cloud | Done, merged via [PR #26](https://github.com/ZukoG/sentinel-secscan/pull/26) |
-| 4 | Authentication (JWT + BCrypt) | Cyber | [#4](https://github.com/ZukoG/sentinel-secscan/issues/4) |
+| 4 | Authentication (JWT + BCrypt) | Cyber | Done, merged via [PR #27](https://github.com/ZukoG/sentinel-secscan/pull/27) |
 | 5 | Basic CI pipeline | Cloud | [#5](https://github.com/ZukoG/sentinel-secscan/issues/5) |
 | 6 | Website management endpoints | Cyber | [#6](https://github.com/ZukoG/sentinel-secscan/issues/6) |
 | 7 | Scanner engine skeleton + Strategy pattern | Cyber | [#7](https://github.com/ZukoG/sentinel-secscan/issues/7) |

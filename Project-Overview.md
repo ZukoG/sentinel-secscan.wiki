@@ -31,7 +31,9 @@ needed, `infra/` is the half of the split that mattered for Day 3.
 
 ```
 docs/                                   SRS, threat model, API docs, deployment guide, ADRs
-src/main/java/.../domain/               core JPA entities and enums (Day 2)
+src/main/java/.../domain/               core JPA entities, enums, UserRepository (Day 2, Day 4)
+src/main/java/.../auth/                 JWT auth service, filter, controller, DTOs (Day 4)
+src/main/java/.../config/               SecurityConfig (Day 4)
 src/main/resources/db/migration/        Flyway migrations (Day 2)
 src/                                    Spring Boot application (current, root-level Maven layout)
 infra/docker/Dockerfile                 multi-stage build, mvnw-based (Day 3)
