@@ -45,15 +45,39 @@ flowchart TB
     MON -.->|observes| App
 ```
 
-Of the infra layer, only `DOCKER` is implemented so far. As of Day 3,
+Of the infra layer, `DOCKER` and `CI` are implemented so far. As of Day 3,
 [infra/docker/Dockerfile](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker/Dockerfile)
 (multi-stage, built with the repo's own `mvnw`) and
 [infra/docker-compose.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker-compose.yml)
 (Postgres 16 + the app) exist and are verified working:
 `docker compose up --build` boots both containers, and the Day 2 migration
-applies cleanly against the real database. `CI`, `TF`, `K8S`, and `MON`
-are still just the target design, not yet built (see the
+applies cleanly against the real database. `TF`, `K8S`, and `MON` are
+still just the target design, not yet built (see the
 [Build Plan](Build-Plan) for when each lands).
+
+As of Day 5,
+[.github/workflows/ci.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/.github/workflows/ci.yml)
+runs a build stage and a test stage on every push to `main` and every PR
+targeting it. The existing test boots the full Spring context, which
+needs a real database (no H2/Testcontainers in this project), so the
+workflow runs a `postgres:16-alpine` service container using the same
+credentials already baked into `application.properties` as local-dev
+defaults, no extra environment variables needed there. SAST and
+dependency scanning are Day 10's job, this is deliberately just build +
+test.
+
+Two bugs surfaced while setting this up, worth remembering:
+- `mvnw` was tracked in git as mode `100644` (non-executable), not
+  `100755`. This was invisible locally and in Docker builds, Docker
+  Desktop's Windows-to-Linux file translation is permissive about it, but
+  failed with `Permission denied` on GitHub Actions' real Linux checkout.
+  It would hit the same problem on any real Linux machine cloning the
+  repo directly (a campus lab PC, for instance), not just CI. Fixed with
+  `git update-index --chmod=+x mvnw`.
+- `JwtAuthenticationFilter` used `org.springframework.lang.NonNull`,
+  deprecated in this Spring Framework version in favor of JSpecify's
+  `org.jspecify.annotations.NonNull` (already on the classpath
+  transitively, no new dependency).
 
 `AUTH` is implemented too, as of Day 4:
 [SecurityConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/config/SecurityConfig.java)
