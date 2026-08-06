@@ -100,6 +100,30 @@ authenticated principal either. This cost a real debugging session on Day
 4, caught only because the auth flow was tested against a live stack
 rather than assumed correct from a clean compile.
 
+## Website management API
+As of Day 6:
+[WebsiteController](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/website/WebsiteController.java)
+and
+[WebsiteService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/website/WebsiteService.java)
+implement registering, listing, viewing, and deleting websites
+(FR-2.1 to FR-2.4), scoped to the authenticated user via
+[WebsiteRepository](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/WebsiteRepository.java).
+
+The ownership pattern worth reusing for later endpoints (Day 12's scan
+orchestration, in particular): every lookup goes through
+`findByOwnerId`/`findByIdAndOwnerId`, never fetch-by-id-then-check. That
+way a user structurally cannot reach another user's row at all, there's no
+separate authorization check to forget. A row that exists but belongs to
+someone else returns 404, not 403, the same "don't confirm it exists"
+reasoning as the generic login error from Day 4. Verified directly: a
+second user could not see, fetch, or delete the first user's website
+through any endpoint.
+
+Known gap, not a problem yet: `scans.website_id` has no
+`ON DELETE CASCADE`, so deleting a website with existing scans will hit a
+foreign key violation once scans can actually exist (Day 7 onward).
+Revisit at Day 12.
+
 ## Scanner engine design
 The scanner uses the Strategy pattern so new checks can be added without
 touching the engine itself: each check implements `ScanCheck`, and
