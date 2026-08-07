@@ -16,7 +16,7 @@ for whether it's actually done yet.
 | 4 | Authentication (JWT + BCrypt) | Cyber | Done, merged via [PR #27](https://github.com/ZukoG/sentinel-secscan/pull/27) |
 | 5 | Basic CI pipeline | Cloud | Done, merged via [PR #30](https://github.com/ZukoG/sentinel-secscan/pull/30) |
 | 6 | Website management endpoints | Cyber | Done, merged via [PR #33](https://github.com/ZukoG/sentinel-secscan/pull/33) |
-| 7 | Scanner engine skeleton + Strategy pattern | Cyber | [#7](https://github.com/ZukoG/sentinel-secscan/issues/7) |
+| 7 | Scanner engine skeleton + Strategy pattern | Cyber | Done, merged via [PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34) |
 
 ## Week 2: Scanner Depth, Scoring, Reporting (cyber-weighted)
 | Day | Focus | Elective | Tracking |

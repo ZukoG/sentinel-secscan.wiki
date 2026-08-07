@@ -18,8 +18,8 @@ Built as a combined submission for two university electives: Cybersecurity
 - [Contributing / Workflow](Contributing)
 
 ## Current status
-- Week 1, Days 1 to 6 complete: project scaffolded and [SRS](Requirements) written (Day 1), core JPA entities and the initial Flyway migration added (Day 2), the dev environment containerized with Docker Compose (Day 3), JWT authentication with BCrypt password hashing added (Day 4), a baseline CI pipeline added and verified green on GitHub Actions (Day 5), and website registration/management endpoints added with per-user ownership isolation (Day 6).
-- See the [Architecture](Architecture) page for the data model, infra setup, auth flow, CI, and website API as actually implemented, and the [Build Plan](Build-Plan) page for what's done versus what's next.
-- Next up: Day 7, the last day of Week 1, the scanner engine skeleton and the first passive check.
+- Week 1 complete (Days 1 to 7): project scaffolded and [SRS](Requirements) written (Day 1), core JPA entities and the initial Flyway migration added (Day 2), the dev environment containerized with Docker Compose (Day 3), JWT authentication with BCrypt password hashing added (Day 4), a baseline CI pipeline added and verified green on GitHub Actions (Day 5), website registration/management endpoints added with per-user ownership isolation (Day 6), and the scanner engine skeleton (Strategy pattern) plus its first passive check added and tested (Day 7).
+- See the [Architecture](Architecture) page for the data model, infra setup, auth flow, CI, website API, and scanner engine as actually implemented, and the [Build Plan](Build-Plan) page for what's done versus what's next.
+- Next up: Week 2 begins with Day 8, more passive checks (security headers, SSL certificate, HSTS).
 
 For live, day-to-day progress, check the [Issues](https://github.com/ZukoG/sentinel-secscan/issues) and [Milestones](https://github.com/ZukoG/sentinel-secscan/milestones) boards rather than this wiki. This wiki covers the parts that don't change every day: what the project is, how it's built, and why.

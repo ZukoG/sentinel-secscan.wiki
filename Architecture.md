@@ -165,6 +165,45 @@ classDiagram
     ScoringService --> ReportService : score feeds report
 ```
 
+This is the full target design. As of Day 7,
+[ScanCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScanCheck.java),
+[ScannerEngine](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerEngine.java),
+and the first check,
+[HttpsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HttpsCheck.java),
+are implemented ([PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34)).
+`SecurityHeadersCheck`, `SslCertificateCheck`, `HstsCheck`,
+`CookieSecurityCheck`, and `RedirectAnalysisCheck` are still just the
+target design (Days 8 to 9).
+
+One deliberate deviation from the diagram above:
+[CheckResult](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/CheckResult.java)
+is the real return type of `ScanCheck.run()`, not `Finding`. The `Finding`
+entity requires a `Scan` to attach to, and no `Scan` exists yet at
+check-execution time, that's Day 12's job (orchestration creates one and
+converts `CheckResult`s into real `Finding` rows once it does). Checks
+stay simple and don't need a persistence-layer object just to report a
+result.
+
+`ScannerEngine` also wraps each check in its own try/catch, turning a
+thrown exception into a `CheckResult` (severity `MEDIUM`) rather than
+letting it abort the whole scan (FR-3.4, NFR-6 in
+[Requirements](Requirements)). That's enforced at the engine level so it
+protects every check added later too, not just the ones that remember to
+handle their own errors. Checks also share one `HttpClient` bean
+([ScannerConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerConfig.java))
+configured to never auto-follow redirects, a check that cares about
+redirect behavior needs to see the 3xx response itself.
+
+Testing note: no REST endpoint exists yet to exercise this through (Day
+12's job again), unlike every day so far, so
+[HttpsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HttpsCheckTest.java)
+was added now rather than waiting for Day 9's planned "add unit tests"
+step, there was no other reliable way to verify real HTTP-handling logic.
+It covers both HTTP-scheme branches with a local JDK `HttpServer` (no
+cert needed) and the HTTPS-unreachable branch (a closed local port). The
+HTTPS-reachable happy path isn't automated, that would need a self-signed
+cert test harness, it was checked manually against a real site instead.
+
 ## Scan lifecycle
 ```mermaid
 sequenceDiagram
