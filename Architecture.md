@@ -165,15 +165,30 @@ classDiagram
     ScoringService --> ReportService : score feeds report
 ```
 
-This is the full target design. As of Day 7,
+This is the full target design. As of Day 8,
 [ScanCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScanCheck.java),
 [ScannerEngine](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerEngine.java),
-and the first check,
-[HttpsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HttpsCheck.java),
-are implemented ([PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34)).
-`SecurityHeadersCheck`, `SslCertificateCheck`, `HstsCheck`,
-`CookieSecurityCheck`, and `RedirectAnalysisCheck` are still just the
-target design (Days 8 to 9).
+and four of the six checks are implemented:
+[HttpsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HttpsCheck.java)
+(Day 7, [PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34)), and
+[SecurityHeadersCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/SecurityHeadersCheck.java),
+[SslCertificateCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/SslCertificateCheck.java),
+and
+[HstsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HstsCheck.java)
+(Day 8, [PR #35](https://github.com/ZukoG/sentinel-secscan/pull/35)).
+`CookieSecurityCheck` and `RedirectAnalysisCheck` are still just the
+target design (Day 9). `SecurityHeadersCheck` checks the four headers
+FR-3.2 names explicitly, correctness for the two with a small valid-value
+set (`X-Content-Type-Options`, `X-Frame-Options`), presence only for the
+other two (`Content-Security-Policy`, `Referrer-Policy`, full policy
+syntax validation is out of scope for a passive check).
+`SslCertificateCheck` reads the certificate straight from the TLS session
+the shared `HttpClient` already negotiated
+(`HttpResponse.sslSession()`), no separate certificate library needed. It
+and `HstsCheck` always test the HTTPS form of the registered URL
+regardless of scheme, both only mean anything over HTTPS, `HttpsCheck`
+stays the one responsible for whether HTTPS is used or redirected to at
+all.
 
 One deliberate deviation from the diagram above:
 [CheckResult](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/CheckResult.java)
@@ -192,17 +207,32 @@ protects every check added later too, not just the ones that remember to
 handle their own errors. Checks also share one `HttpClient` bean
 ([ScannerConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerConfig.java))
 configured to never auto-follow redirects, a check that cares about
-redirect behavior needs to see the 3xx response itself.
+redirect behavior needs to see the 3xx response itself. The HTTP-fetching
+boilerplate every check needs (deriving the HTTPS form of a URL, sending
+a GET and discarding the body) lives in one shared
+[ScannerSupport](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerSupport.java),
+pulled out on Day 8 once it started getting duplicated across the new
+checks, `HttpsCheck` was refactored to use it too.
 
-Testing note: no REST endpoint exists yet to exercise this through (Day
-12's job again), unlike every day so far, so
+Testing note: no REST endpoint exists yet to exercise any of this through
+(Day 12's job again), unlike every other day so far, so tests were added
+alongside each check rather than waiting for Day 9's planned "add unit
+tests" step, there was no other reliable way to verify real HTTP-handling
+logic.
 [HttpsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HttpsCheckTest.java)
-was added now rather than waiting for Day 9's planned "add unit tests"
-step, there was no other reliable way to verify real HTTP-handling logic.
-It covers both HTTP-scheme branches with a local JDK `HttpServer` (no
-cert needed) and the HTTPS-unreachable branch (a closed local port). The
-HTTPS-reachable happy path isn't automated, that would need a self-signed
-cert test harness, it was checked manually against a real site instead.
+and
+[SecurityHeadersCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/SecurityHeadersCheckTest.java)
+use a local JDK `HttpServer` (no TLS involved, fully automatable).
+`HstsCheck` and `SslCertificateCheck` split their pure decision logic
+into a package-private `evaluate()` method separate from the
+network-fetching `run()`, so
+[HstsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HstsCheckTest.java)
+and
+[SslCertificateCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/SslCertificateCheckTest.java)
+can test the actual severity/threshold logic directly (the latter with a
+mocked `X509Certificate`), no self-signed-cert test server needed. Each
+check's real HTTPS fetch path (`run()`) was still checked manually
+against a real site before committing.
 
 ## Scan lifecycle
 ```mermaid

@@ -21,7 +21,7 @@ for whether it's actually done yet.
 ## Week 2: Scanner Depth, Scoring, Reporting (cyber-weighted)
 | Day | Focus | Elective | Tracking |
 |---|---|---|---|
-| 8 | More passive checks (headers, SSL, HSTS) | Cyber | [#8](https://github.com/ZukoG/sentinel-secscan/issues/8) |
+| 8 | More passive checks (headers, SSL, HSTS) | Cyber | Done, merged via [PR #35](https://github.com/ZukoG/sentinel-secscan/pull/35) |
 | 9 | More passive checks + unit tests | Cyber | [#9](https://github.com/ZukoG/sentinel-secscan/issues/9) |
 | 10 | CI hardening: SAST + dependency scanning | Both | [#10](https://github.com/ZukoG/sentinel-secscan/issues/10) |
 | 11 | Scoring engine | Cyber | [#11](https://github.com/ZukoG/sentinel-secscan/issues/11) |
