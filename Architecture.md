@@ -165,21 +165,27 @@ classDiagram
     ScoringService --> ReportService : score feeds report
 ```
 
-This is the full target design. As of Day 8,
+This is the full target design, and as of Day 9 it's fully implemented:
 [ScanCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScanCheck.java),
 [ScannerEngine](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/ScannerEngine.java),
-and four of the six checks are implemented:
+and all six checks:
 [HttpsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HttpsCheck.java)
-(Day 7, [PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34)), and
+(Day 7, [PR #34](https://github.com/ZukoG/sentinel-secscan/pull/34));
 [SecurityHeadersCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/SecurityHeadersCheck.java),
 [SslCertificateCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/SslCertificateCheck.java),
 and
 [HstsCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/HstsCheck.java)
-(Day 8, [PR #35](https://github.com/ZukoG/sentinel-secscan/pull/35)).
-`CookieSecurityCheck` and `RedirectAnalysisCheck` are still just the
-target design (Day 9). `SecurityHeadersCheck` checks the four headers
-FR-3.2 names explicitly, correctness for the two with a small valid-value
-set (`X-Content-Type-Options`, `X-Frame-Options`), presence only for the
+(Day 8, [PR #35](https://github.com/ZukoG/sentinel-secscan/pull/35)); and
+[CookieSecurityCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/CookieSecurityCheck.java)
+and
+[RedirectAnalysisCheck](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/check/RedirectAnalysisCheck.java)
+(Day 9, [PR #36](https://github.com/ZukoG/sentinel-secscan/pull/36)).
+This completes FR-3.2's full passive check list from the
+[Requirements](Requirements) page.
+
+`SecurityHeadersCheck` checks the four headers FR-3.2 names explicitly,
+correctness for the two with a small valid-value set
+(`X-Content-Type-Options`, `X-Frame-Options`), presence only for the
 other two (`Content-Security-Policy`, `Referrer-Policy`, full policy
 syntax validation is out of scope for a passive check).
 `SslCertificateCheck` reads the certificate straight from the TLS session
@@ -188,7 +194,14 @@ the shared `HttpClient` already negotiated
 and `HstsCheck` always test the HTTPS form of the registered URL
 regardless of scheme, both only mean anything over HTTPS, `HttpsCheck`
 stays the one responsible for whether HTTPS is used or redirected to at
-all.
+all. `CookieSecurityCheck` flags `SameSite=None` set without `Secure` as
+its own distinct issue, that combination is spec-invalid and browsers
+reject such cookies outright, not just a "missing an attribute" case.
+`RedirectAnalysisCheck` walks the whole redirect chain (up to 10 hops)
+for loops and any insecure HTTP hop anywhere in it, a different concern
+from `HttpsCheck`, which only checks whether the first hop upgrades to
+HTTPS, a chain that starts secure but dips back to HTTP partway through,
+or loops, is something `HttpsCheck` alone would never catch.
 
 One deliberate deviation from the diagram above:
 [CheckResult](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scanner/CheckResult.java)
@@ -215,24 +228,28 @@ pulled out on Day 8 once it started getting duplicated across the new
 checks, `HttpsCheck` was refactored to use it too.
 
 Testing note: no REST endpoint exists yet to exercise any of this through
-(Day 12's job again), unlike every other day so far, so tests were added
+(Day 12's job), unlike every other day so far, so tests were added
 alongside each check rather than waiting for Day 9's planned "add unit
 tests" step, there was no other reliable way to verify real HTTP-handling
-logic.
+logic. All six checks now have real unit test coverage:
 [HttpsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HttpsCheckTest.java)
 and
 [SecurityHeadersCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/SecurityHeadersCheckTest.java)
 use a local JDK `HttpServer` (no TLS involved, fully automatable).
-`HstsCheck` and `SslCertificateCheck` split their pure decision logic
-into a package-private `evaluate()` method separate from the
-network-fetching `run()`, so
-[HstsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HstsCheckTest.java)
-and
+`HstsCheck`, `SslCertificateCheck`, and `RedirectAnalysisCheck` split
+their pure decision logic into a package-private `evaluate()` method
+separate from the network-fetching `run()`, so
+[HstsCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/HstsCheckTest.java),
 [SslCertificateCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/SslCertificateCheckTest.java)
-can test the actual severity/threshold logic directly (the latter with a
-mocked `X509Certificate`), no self-signed-cert test server needed. Each
-check's real HTTPS fetch path (`run()`) was still checked manually
-against a real site before committing.
+(with a mocked `X509Certificate`), and
+[RedirectAnalysisCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/RedirectAnalysisCheckTest.java)
+can test the actual severity/threshold/loop logic directly with
+hand-built input, no self-signed-cert test server or scheme-mixing
+infrastructure needed.
+[CookieSecurityCheckTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scanner/check/CookieSecurityCheckTest.java)
+follows the same shape, mostly testing `evaluate()` directly. Every
+check's real fetch path (`run()`) was still checked manually against a
+real site before committing.
 
 ## Scan lifecycle
 ```mermaid

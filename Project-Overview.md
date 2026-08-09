@@ -36,7 +36,7 @@ src/main/java/.../auth/                 JWT auth service, filter, controller, DT
 src/main/java/.../config/               SecurityConfig (Day 4)
 src/main/java/.../website/              website management controller, service, DTOs (Day 6)
 src/main/java/.../scanner/              ScanCheck, ScannerEngine, ScannerConfig, ScannerSupport, CheckResult (Day 7, 8)
-src/main/java/.../scanner/check/        passive checks: Https, SecurityHeaders, SslCertificate, Hsts (Day 7, 8)
+src/main/java/.../scanner/check/        all 6 passive checks (FR-3.2 complete): Https, SecurityHeaders, SslCertificate, Hsts, CookieSecurity, RedirectAnalysis (Day 7, 8, 9)
 src/main/resources/db/migration/        Flyway migrations (Day 2)
 src/                                    Spring Boot application (current, root-level Maven layout)
 infra/docker/Dockerfile                 multi-stage build, mvnw-based (Day 3)
