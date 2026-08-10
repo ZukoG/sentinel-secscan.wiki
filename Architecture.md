@@ -80,14 +80,17 @@ than CodeQL's autobuild.
 
 Dependency scanning deliberately deviates from the original build plan's
 literal wording ("OWASP dependency-check stages"), and this one was
-discussed with the user before assuming, not silently substituted.
-OWASP Dependency-Check needs a free NVD API key to run at a usable
-speed, unmetered it's severely rate-limited, and that's an account only
-the user can register. **Trivy** was chosen instead: no account needed,
-and just as legitimate and current a DevSecOps tool. It scans the built
-Spring Boot fat jar rather than a bare `pom.xml`, so dependencies bundled
-transitively under `BOOT-INF/lib` are actually visible to the scanner,
-not just the ones declared directly.
+discussed with the user before assuming, not silently substituted. Full
+reasoning, alternatives considered, and consequences are written up
+properly as
+[ADR 0001](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md),
+the short version: OWASP Dependency-Check needs a free NVD API key to run
+at a usable speed, unmetered it's severely rate-limited, and that's an
+account only the user can register. **Trivy** was chosen instead: no
+account needed, and just as legitimate and current a DevSecOps tool. It
+scans the built Spring Boot fat jar rather than a bare `pom.xml`, so
+dependencies bundled transitively under `BOOT-INF/lib` are actually
+visible to the scanner, not just the ones declared directly.
 
 Both new jobs needed a couple of real, evidence-based fixes against the
 actual GitHub Actions run rather than guessed version numbers:

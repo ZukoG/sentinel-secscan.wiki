@@ -37,7 +37,7 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
 | Day | Focus | Elective | Tracking |
 |---|---|---|---|
 | 15 | Threat model (STRIDE) | Cyber | [#15](https://github.com/ZukoG/sentinel-secscan/issues/15) |
-| 16 | Architecture Decision Records | Both | [#16](https://github.com/ZukoG/sentinel-secscan/issues/16) |
+| 16 | Architecture Decision Records | Both | [#16](https://github.com/ZukoG/sentinel-secscan/issues/16), continues numbering from `0002` |
 | 17 | OpenAPI/Swagger documentation | Both | [#17](https://github.com/ZukoG/sentinel-secscan/issues/17) |
 | 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | [#18](https://github.com/ZukoG/sentinel-secscan/issues/18) |
 | 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | [#19](https://github.com/ZukoG/sentinel-secscan/issues/19) |
@@ -50,3 +50,7 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
   live cloud account unless there's spare time on Day 21.
 - If a day slips, the plan is to compress two days into one honest commit
   rather than backfill fake daily activity.
+- ADR numbering didn't wait for Day 16: [`0001`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md)
+  was written alongside Day 10, when that decision was actually made,
+  rather than batched later. Day 16's ADRs (postgres, JWT-over-sessions,
+  strategy-pattern) continue from `0002`.

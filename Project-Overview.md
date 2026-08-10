@@ -30,7 +30,9 @@ Maven layout. A full `backend/` split isn't planned until it's actually
 needed, `infra/` is the half of the split that mattered for Day 3.
 
 ```
-docs/                                   SRS, threat model, API docs, deployment guide, ADRs
+docs/SRS.md                             requirements spec, source of truth for scope (Day 1)
+docs/adr/                               Architecture Decision Records, 0001 so far (Day 10)
+docs/                                   also planned: threat model, API docs, deployment guide (later weeks)
 src/main/java/.../domain/               core JPA entities, enums, UserRepository, WebsiteRepository (Day 2, 4, 6)
 src/main/java/.../auth/                 JWT auth service, filter, controller, DTOs (Day 4)
 src/main/java/.../config/               SecurityConfig (Day 4)

@@ -17,3 +17,14 @@ One per week: Week 1 - Foundation, Week 2 - Core Scanner & Reporting, Week 3 - C
 
 ## PR descriptions
 Keep them substantive: what changed, why, how it was tested. That write-up doubles as interview prep later.
+
+## Architecture Decision Records
+When a real technical decision gets made, especially one that deviates
+from an existing plan or picks between genuinely competing options, it
+gets written up in [`docs/adr/`](https://github.com/ZukoG/sentinel-secscan/tree/main/docs/adr),
+sequentially numbered, close to when the decision actually happened
+rather than batched at the end. A PR description or commit message
+explains *what* changed; an ADR explains *why*, for anyone reading the
+repo later without the surrounding conversation. See
+[`0001`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md)
+for the shape: Context, Decision, Alternatives considered, Consequences.
