@@ -41,7 +41,7 @@ src/main/resources/db/migration/        Flyway migrations (Day 2)
 src/                                    Spring Boot application (current, root-level Maven layout)
 infra/docker/Dockerfile                 multi-stage build, mvnw-based (Day 3)
 infra/docker-compose.yml                Postgres + app for local dev (Day 3)
-.github/workflows/ci.yml                build + test on push/PR to main (Day 5)
+.github/workflows/ci.yml                build + test (Day 5), plus CodeQL + Trivy scanning (Day 10)
 infra/                                  Docker now, Terraform/k8s planned for later weeks
 ```
 

@@ -62,11 +62,42 @@ targeting it. The existing test boots the full Spring context, which
 needs a real database (no H2/Testcontainers in this project), so the
 workflow runs a `postgres:16-alpine` service container using the same
 credentials already baked into `application.properties` as local-dev
-defaults, no extra environment variables needed there. SAST and
-dependency scanning are Day 10's job, this is deliberately just build +
-test.
+defaults, no extra environment variables needed there.
 
-Two bugs surfaced while setting this up, worth remembering:
+As of Day 10, two more jobs run in parallel alongside build-and-test:
+**CodeQL** (SAST) and **Dependency Vulnerability Scan** (Trivy). Neither
+fails the build on findings, both just upload SARIF to the repo's
+Security tab, there's no baseline/triage done yet on this codebase's
+existing dependencies or code, hard-failing on day one of scanning would
+turn every future PR red for reasons unrelated to what it actually
+changed. Worth a policy decision once there's an actual finding to weigh.
+
+CodeQL was the easy call: this repo is public, so it's completely free
+(a private repo would need GitHub Advanced Security), needs no new
+account, and reports natively to the Security tab. `build-mode: manual`
+is set explicitly since the workflow runs its own `mvnw compile` rather
+than CodeQL's autobuild.
+
+Dependency scanning deliberately deviates from the original build plan's
+literal wording ("OWASP dependency-check stages"), and this one was
+discussed with the user before assuming, not silently substituted.
+OWASP Dependency-Check needs a free NVD API key to run at a usable
+speed, unmetered it's severely rate-limited, and that's an account only
+the user can register. **Trivy** was chosen instead: no account needed,
+and just as legitimate and current a DevSecOps tool. It scans the built
+Spring Boot fat jar rather than a bare `pom.xml`, so dependencies bundled
+transitively under `BOOT-INF/lib` are actually visible to the scanner,
+not just the ones declared directly.
+
+Both new jobs needed a couple of real, evidence-based fixes against the
+actual GitHub Actions run rather than guessed version numbers:
+`aquasecurity/trivy-action` needed a `v` prefix on its tag (`v0.36.0`,
+not `0.24.0`, confirmed via `gh api` against the actual repo tags rather
+than guessed), and `codeql-action` was bumped from `v3` to `v4` only
+after the run itself printed an explicit deprecation warning, not
+preemptively.
+
+Two bugs surfaced while setting up Day 5's CI, worth remembering:
 - `mvnw` was tracked in git as mode `100644` (non-executable), not
   `100755`. This was invisible locally and in Docker builds, Docker
   Desktop's Windows-to-Linux file translation is permissive about it, but
