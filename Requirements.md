@@ -18,7 +18,7 @@ history and score trends over time.
 | Authentication & accounts | Day 4 | Register/login with BCrypt hashed passwords, JWT issued on login, JWT required on all other endpoints |
 | Website management | Day 6 | Register, list, view, and remove websites; strict per-user ownership |
 | Scanner engine | Days 7 to 9 | Pluggable `ScanCheck` strategy interface run by `ScannerEngine`; checks for HTTPS usage, security headers, SSL/TLS certificate, HSTS, cookie security, redirect analysis |
-| Scoring | Day 11 | Aggregate numeric score computed from findings, mapped to a risk rating enum |
+| Scoring | Day 11 | Aggregate numeric score (100 start, severity-weighted deductions, floored at 0) mapped to a `RiskRating` enum via fixed bands. See [Architecture](Architecture) for the actual weights and bands. |
 | Scan orchestration & history | Days 12, 14 | Trigger a scan, track its status, view history and score trend per website |
 | Reporting | Day 13 | Generate and download a PDF report for a completed scan |
 
@@ -39,5 +39,7 @@ history and score trends over time.
 - Scanning targets on private or internal networks.
 
 ## Open questions
-- Exact scoring weights per check and the score to risk rating band boundaries. Deferred to the Day 11 scoring engine work.
 - Scan execution model: synchronous request scoped versus a background job. Deferred to Day 12 scan orchestration work.
+
+## Resolved
+- Scoring weights and risk rating bands (Day 11): resolved, see [Architecture](Architecture). Note: `docs/SRS.md` itself still lists this under its own Open Questions section as of this writing, that file is the actual source of truth and should be updated to match.

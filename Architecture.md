@@ -285,6 +285,55 @@ follows the same shape, mostly testing `evaluate()` directly. Every
 check's real fetch path (`run()`) was still checked manually against a
 real site before committing.
 
+## Scoring engine
+As of Day 11,
+[ScoringService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scoring/ScoringService.java)
+is implemented, resolving the scoring open question flagged in the
+[Requirements](Requirements) page since Day 1. Like `ScanCheck.run()`, it
+operates on `List<CheckResult>`, not `Finding`, scoring happens right
+after the scanner engine runs, before any `Scan`/`Finding` rows exist
+(Day 12's job).
+
+Weighting is severity-based only, not also weighted per-check. Each check
+already assigns its own severity based on domain knowledge of how bad
+that specific outcome is, a separate per-check multiplier on top would
+need its own justification not yet earned:
+
+| Severity | Points deducted |
+|---|---|
+| INFO | 0 |
+| LOW | 5 |
+| MEDIUM | 15 |
+| HIGH | 25 |
+| CRITICAL | 40 |
+
+Score starts at 100, floors at 0. Risk rating bands:
+
+| Score | Risk rating |
+|---|---|
+| 90-100 | LOW |
+| 70-89 | MEDIUM |
+| 40-69 | HIGH |
+| 0-39 | CRITICAL |
+
+These numbers are a first-pass calibration, not derived from an external
+standard, chosen so a handful of `MEDIUM` issues meaningfully move the
+score without one `CRITICAL` finding alone being unrecoverable. Revisit
+with real-world data if it turns out to grade too harshly or too gently.
+
+`Scan.riskRating` switched from a plain `String` to the real `RiskRating`
+enum with no new Flyway migration, `@Enumerated(STRING)` stores the same
+kind of text the existing `risk_rating` VARCHAR(50) column already held
+(confirmed by the full test suite passing against a real Postgres with
+`ddl-auto=validate`), exactly as planned back on Day 2.
+
+Known, documented limitation not fixed here: a check that couldn't
+complete (a "could not verify" `MEDIUM` fallback, see the scanner engine
+checks above) currently scores the same as a genuine `MEDIUM`
+misconfiguration. Distinguishing "inconclusive" from "confirmed issue"
+would mean adding a field to `CheckResult` and touching all six existing
+checks, more than this day's scope covered.
+
 ## Scan lifecycle
 ```mermaid
 sequenceDiagram
@@ -377,9 +426,12 @@ This is the full target model. As of Day 2, `User`, `Website`, `Scan`, and
 [Finding.java](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/Finding.java),
 [V1__init_schema.sql](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/resources/db/migration/V1__init_schema.sql).
 
-Two differences from the diagram above, both deliberate:
-- `REPORT` doesn't exist yet. It arrives with its own migration when report generation is built (Day 13).
-- `Scan.risk_rating` is a plain string column for now, not a `RiskRating` enum, since the scoring bands that would define its values are still an open question (see [Requirements](Requirements)) and `RiskRating` is itself a Day 11 file.
+One difference from the diagram above, still deliberate: `REPORT` doesn't
+exist yet. It arrives with its own migration when report generation is
+built (Day 13). `Scan.risk_rating` is no longer a placeholder string, as
+of Day 11 it's the real `RiskRating` enum, see the
+[Scoring engine](#scoring-engine) section above for the bands that
+define its values.
 
 See the [Requirements](Requirements) page for the SRS section this schema
 implements.

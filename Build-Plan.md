@@ -24,7 +24,7 @@ for whether it's actually done yet.
 | 8 | More passive checks (headers, SSL, HSTS) | Cyber | Done, merged via [PR #35](https://github.com/ZukoG/sentinel-secscan/pull/35) |
 | 9 | More passive checks + unit tests | Cyber | Done, merged via [PR #36](https://github.com/ZukoG/sentinel-secscan/pull/36) |
 | 10 | CI hardening: SAST + dependency scanning | Both | Done, merged via [PR #37](https://github.com/ZukoG/sentinel-secscan/pull/37) |
-| 11 | Scoring engine | Cyber | [#11](https://github.com/ZukoG/sentinel-secscan/issues/11) |
+| 11 | Scoring engine | Cyber | Done, merged via [PR #40](https://github.com/ZukoG/sentinel-secscan/pull/40) |
 | 12 | Scan orchestration + persistence | Cyber | [#12](https://github.com/ZukoG/sentinel-secscan/issues/12) |
 | 13 | Report generation (PDF) | Cyber | [#13](https://github.com/ZukoG/sentinel-secscan/issues/13) |
 | 14 | Historical comparison + trend endpoint | Cyber | [#14](https://github.com/ZukoG/sentinel-secscan/issues/14) |
