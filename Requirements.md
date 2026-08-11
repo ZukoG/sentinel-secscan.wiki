@@ -42,4 +42,4 @@ history and score trends over time.
 - Scan execution model: synchronous request scoped versus a background job. Deferred to Day 12 scan orchestration work.
 
 ## Resolved
-- Scoring weights and risk rating bands (Day 11): resolved, see [Architecture](Architecture). Note: `docs/SRS.md` itself still lists this under its own Open Questions section as of this writing, that file is the actual source of truth and should be updated to match.
+- Scoring weights and risk rating bands (Day 11): resolved, see [Architecture](Architecture) and `docs/SRS.md` FR-4.1/FR-4.2 (updated to match, v0.2.0).
