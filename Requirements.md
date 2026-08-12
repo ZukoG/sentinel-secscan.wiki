@@ -19,7 +19,7 @@ history and score trends over time.
 | Website management | Day 6 | Register, list, view, and remove websites; strict per-user ownership |
 | Scanner engine | Days 7 to 9 | Pluggable `ScanCheck` strategy interface run by `ScannerEngine`; checks for HTTPS usage, security headers, SSL/TLS certificate, HSTS, cookie security, redirect analysis |
 | Scoring | Day 11 | Aggregate numeric score (100 start, severity-weighted deductions, floored at 0) mapped to a `RiskRating` enum via fixed bands. See [Architecture](Architecture) for the actual weights and bands. |
-| Scan orchestration & history | Days 12, 14 | Trigger a scan, track its status, view history and score trend per website |
+| Scan orchestration & history | Days 12, 14 | Trigger a scan (runs asynchronously, doesn't block the request), track its status, view results; history and score trend per website is Day 14 |
 | Reporting | Day 13 | Generate and download a PDF report for a completed scan |
 
 ## Non-functional requirements
@@ -39,7 +39,8 @@ history and score trends over time.
 - Scanning targets on private or internal networks.
 
 ## Open questions
-- Scan execution model: synchronous request scoped versus a background job. Deferred to Day 12 scan orchestration work.
+None currently open. Both questions originally raised in `docs/SRS.md` are resolved, see below.
 
 ## Resolved
 - Scoring weights and risk rating bands (Day 11): resolved, see [Architecture](Architecture) and `docs/SRS.md` FR-4.1/FR-4.2 (updated to match, v0.2.0).
+- Scan execution model (Day 12): asynchronous, not synchronous, the triggering request must not block indefinitely (FR-5.1). See [Architecture](Architecture#scan-lifecycle) for why and how. Note: `docs/SRS.md` FR-5.1 itself still describes this as "exact execution model decided at Day 12" without stating the actual decision, as of this writing, that file should be updated to match, same as the scoring question was.

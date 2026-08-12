@@ -371,6 +371,58 @@ sequenceDiagram
     Controller-->>User: 200 OK (application/pdf)
 ```
 
+Everything above the `GET /api/scans/{id}/report` line is implemented as of
+Day 12
+([PR #43](https://github.com/ZukoG/sentinel-secscan/pull/43)):
+[ScanController](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scan/ScanController.java),
+[ScanService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scan/ScanService.java),
+[ScanRunner](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scan/ScanRunner.java),
+[ScanRepository](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/ScanRepository.java),
+and
+[FindingRepository](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/domain/FindingRepository.java).
+The report generation half (bottom two rows) is still Day 13's job.
+
+One deliberate, significant deviation from the diagram: **scan execution
+is asynchronous, not the fully synchronous flow shown above.** This
+resolves the last open question in the
+[Requirements](Requirements) page. FR-5.1 requires the triggering
+request not block indefinitely, and a worst-case six-check scan (some
+checks with a 5s timeout each, `RedirectAnalysisCheck` up to 10 hops)
+could take 20-30+ seconds, too long to hold an HTTP request open safely.
+`POST /api/websites/{id}/scans` returns `201` immediately once the `Scan`
+row is created with status `IN_PROGRESS`, empty findings; the actual
+scanning happens on a dedicated thread pool
+([AsyncConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/config/AsyncConfig.java)),
+and the caller polls `GET /api/scans/{id}` (which returns findings
+inline, not just a score summary, a real frontend needs this JSON; the
+PDF report is a different way to consume the same data, not the only
+way) until the status flips to `COMPLETED` or `FAILED`.
+
+A couple of implementation details worth knowing if you touch this code:
+- `ScanRunner` is a **separate Spring bean** from `ScanService`, not just
+  a method on it. `@Async` only works through Spring's proxy, calling an
+  `@Async` method from another method in the same class (self-invocation)
+  silently runs it synchronously instead, a well known Spring pitfall
+  avoided structurally here rather than by remembering not to do it.
+- `ScanRunner.run()` takes the already-loaded `Website` as a parameter,
+  rather than reading it off `Scan.getWebsite()` (`FetchType.LAZY`).
+  Accessing a lazy association from a different thread after the
+  original transaction closed risks a `LazyInitializationException`,
+  passing the object already in hand sidesteps the problem entirely.
+- `WebsiteService` gained one small additive method,
+  `getEntityForOwner`, returning the real `Website` entity (not the
+  `WebsiteResponse` DTO) for `ScanService`'s internal use. It reuses the
+  existing private ownership-scoped lookup, same 404-not-403 pattern as
+  every other lookup in this codebase, nothing renamed or restructured.
+
+Fully verified against a real site: triggering a scan against
+`https://example.com` and polling to completion produced score `50`,
+risk rating `HIGH`, matching `ScoringService`'s math exactly (-25 missing
+HSTS, -25 missing security headers), with a real Cloudflare certificate
+read straight from the TLS session among the six findings. Cross-owner
+isolation holds on both triggering and viewing a scan, same pattern as
+[website management](#website-management-api).
+
 ## Data model
 ```mermaid
 erDiagram
@@ -431,7 +483,9 @@ exist yet. It arrives with its own migration when report generation is
 built (Day 13). `Scan.risk_rating` is no longer a placeholder string, as
 of Day 11 it's the real `RiskRating` enum, see the
 [Scoring engine](#scoring-engine) section above for the bands that
-define its values.
+define its values. As of Day 12, `Scan` and `Finding` rows are no longer
+just defined, they're actually created and populated by real scan
+orchestration, see [Scan lifecycle](#scan-lifecycle) above.
 
 See the [Requirements](Requirements) page for the SRS section this schema
 implements.

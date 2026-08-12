@@ -8,6 +8,14 @@
 ## Commit style
 Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`, `ci:`, `test:`.
 
+## Commit granularity
+As of Day 12: commit each file (or a small, tightly related group, like a
+DTO and the entity it maps) separately as it's finished, rather than
+bundling a whole day's work into one commit at the end. Day 12 landed as
+11 separate commits on one PR. Earlier days (1 through 11) bundled each
+day into a single commit instead, that was a deliberate earlier choice,
+not an inconsistency to fix retroactively.
+
 ## Labels
 - `type: feat` / `type: fix` / `type: docs` / `type: chore` / `type: ci` / `type: test`, matching the commit prefix.
 - `elective: cyber` / `elective: cloud` / `elective: both`, marking which elective the work primarily proves.
