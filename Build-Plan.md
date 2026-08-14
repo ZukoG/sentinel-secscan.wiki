@@ -27,7 +27,7 @@ for whether it's actually done yet.
 | 11 | Scoring engine | Cyber | Done, merged via [PR #40](https://github.com/ZukoG/sentinel-secscan/pull/40) |
 | 12 | Scan orchestration + persistence | Cyber | Done, merged via [PR #43](https://github.com/ZukoG/sentinel-secscan/pull/43) |
 | 13 | Report generation (PDF) | Cyber | Done, merged via [PR #46](https://github.com/ZukoG/sentinel-secscan/pull/46) |
-| 14 | Historical comparison + trend endpoint | Cyber | [#14](https://github.com/ZukoG/sentinel-secscan/issues/14) |
+| 14 | Historical comparison + trend endpoint | Cyber | Done, merged via [PR #47](https://github.com/ZukoG/sentinel-secscan/pull/47) |
 
 ## Week 3: Cloud, Threat Modeling, Docs, and a Working Demo (cloud-weighted)
 Reviewers are grading a working demo, not a finished enterprise product.

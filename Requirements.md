@@ -19,7 +19,7 @@ history and score trends over time.
 | Website management | Day 6 | Register, list, view, and remove websites; strict per-user ownership |
 | Scanner engine | Days 7 to 9 | Pluggable `ScanCheck` strategy interface run by `ScannerEngine`; checks for HTTPS usage, security headers, SSL/TLS certificate, HSTS, cookie security, redirect analysis |
 | Scoring | Day 11 | Aggregate numeric score (100 start, severity-weighted deductions, floored at 0) mapped to a `RiskRating` enum via fixed bands. See [Architecture](Architecture) for the actual weights and bands. |
-| Scan orchestration & history | Days 12, 14 | Trigger a scan (runs asynchronously, doesn't block the request), track its status, view results; history and score trend per website is Day 14 |
+| Scan orchestration & history | Days 12, 14 | Trigger a scan (runs asynchronously, doesn't block the request), track its status, view results, view the full scan history and score trend per website. See [Architecture](Architecture#history-and-trend). |
 | Reporting | Day 13 | Generate and download a PDF report for a completed scan |
 
 ## Non-functional requirements

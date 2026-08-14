@@ -40,7 +40,7 @@ src/main/java/.../website/              website management controller, service, 
 src/main/java/.../scanner/              ScanCheck, ScannerEngine, ScannerConfig, ScannerSupport, CheckResult (Day 7, 8)
 src/main/java/.../scanner/check/        all 6 passive checks (FR-3.2 complete): Https, SecurityHeaders, SslCertificate, Hsts, CookieSecurity, RedirectAnalysis (Day 7, 8, 9)
 src/main/java/.../scoring/              ScoringService, weighted score + risk rating (Day 11)
-src/main/java/.../scan/                 ScanController, ScanService, ScanRunner (async), DTOs (Day 12)
+src/main/java/.../scan/                 ScanController, ScanService, ScanRunner (async), ScanHistoryService, DTOs (Day 12, 14)
 src/main/java/.../report/               ReportService, PdfReportGenerator (Apache PDFBox) (Day 13)
 src/main/resources/db/migration/        Flyway migrations (Day 2)
 src/                                    Spring Boot application (current, root-level Maven layout)

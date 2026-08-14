@@ -468,6 +468,44 @@ verified manually via `docker compose` against a real site: a genuine
 `200` with the right `Content-Type`/`Content-Disposition` and valid
 `%PDF-` bytes once a scan against `https://example.com` completed.
 
+## History and trend
+As of Day 14
+([PR #47](https://github.com/ZukoG/sentinel-secscan/pull/47)), completing
+FR-5.3 in the [Requirements](Requirements) page:
+[ScanHistoryService](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scan/ScanHistoryService.java)
+backs two more endpoints on the existing `ScanController` (again, no
+separate controller):
+
+- `GET /api/websites/{id}/scans`: every scan for a website, most recent
+  first, any status. Lightweight
+  [ScanSummaryResponse](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/scan/dto/ScanSummaryResponse.java)
+  per scan, no findings inline, unlike `ScanResponse` (Day 12), a list
+  endpoint returning full findings for every scan would be wasteful.
+- `GET /api/websites/{id}/scans/trend`: only `COMPLETED` scans,
+  chronological (oldest to newest, the natural order for plotting a
+  trend line), plus a comparison between the two most recent completed
+  scans: a `scoreDelta` and a `TrendDirection`
+  (`IMPROVED`/`WORSENED`/`UNCHANGED`/`INSUFFICIENT_DATA` if fewer than
+  two completed scans exist yet). There's no "noise threshold" for
+  unchanged, only exact score equality counts as `UNCHANGED`, anything
+  else would be an arbitrary judgment call with no principled basis.
+
+Ownership is checked once, up front, by resolving the website through
+`WebsiteService` (same pattern `ScanService.startScan` already uses),
+then both queries trust that already-authorized website id rather than
+re-checking per scan.
+
+Testing note: the actual comparison logic (filtering to completed,
+chronological sorting, delta/direction) is pure once you have the scan
+list, so
+[ScanHistoryServiceTest](https://github.com/ZukoG/sentinel-secscan/blob/main/src/test/java/com/sentinel/secscan/scan/ScanHistoryServiceTest.java)
+mocks `ScanRepository`/`WebsiteService` directly, no real database
+needed, same approach as `ScoringServiceTest`. Both endpoints were also
+verified manually via `docker compose`: empty history/trend before any
+scan exists, two triggered scans against `https://example.com` showed up
+correctly ordered in both endpoints, with a genuinely computed
+`UNCHANGED` (delta `0`, the same site scanned twice in quick succession).
+
 ## Data model
 ```mermaid
 erDiagram
