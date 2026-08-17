@@ -36,8 +36,8 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
 
 | Day | Focus | Elective | Tracking |
 |---|---|---|---|
-| 15 | Threat model (STRIDE) | Cyber | [#15](https://github.com/ZukoG/sentinel-secscan/issues/15) |
-| 16 | Architecture Decision Records | Both | [#16](https://github.com/ZukoG/sentinel-secscan/issues/16), continues numbering from `0002` |
+| 15 | Threat model (STRIDE) | Cyber | Done, merged via [PR #48](https://github.com/ZukoG/sentinel-secscan/pull/48) |
+| 16 | Architecture Decision Records | Both | Done, merged via [PR #51](https://github.com/ZukoG/sentinel-secscan/pull/51) |
 | 17 | OpenAPI/Swagger documentation | Both | [#17](https://github.com/ZukoG/sentinel-secscan/issues/17) |
 | 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | [#18](https://github.com/ZukoG/sentinel-secscan/issues/18) |
 | 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | [#19](https://github.com/ZukoG/sentinel-secscan/issues/19) |
@@ -52,5 +52,10 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
   rather than backfill fake daily activity.
 - ADR numbering didn't wait for Day 16: [`0001`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md)
   was written alongside Day 10, when that decision was actually made,
-  rather than batched later. Day 16's ADRs (postgres, JWT-over-sessions,
-  strategy-pattern) continue from `0002`.
+  rather than batched later. Day 16's three ADRs
+  ([`0002`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0002-use-postgresql-as-the-primary-datastore.md) postgres,
+  [`0003`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0003-jwt-over-server-side-sessions.md) JWT-over-sessions,
+  [`0004`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0004-strategy-pattern-for-the-scanner-engine.md) strategy-pattern)
+  continued from `0002`.
+- Every PR from Day 15 onward merges with `--merge`, never `--squash`;
+  see [Contributing](Contributing#merging) for why.

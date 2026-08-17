@@ -31,8 +31,9 @@ needed, `infra/` is the half of the split that mattered for Day 3.
 
 ```
 docs/SRS.md                             requirements spec, source of truth for scope (Day 1)
-docs/adr/                               Architecture Decision Records, 0001 so far (Day 10)
-docs/                                   also planned: threat model, API docs, deployment guide (later weeks)
+docs/THREAT_MODEL.md                    STRIDE threat model against the real, as-built architecture (Day 15)
+docs/adr/                               Architecture Decision Records, 0001 to 0004 so far (Days 10, 16)
+docs/                                   also planned: API docs, deployment guide (later weeks)
 src/main/java/.../domain/               core JPA entities, enums (incl. RiskRating), UserRepository, WebsiteRepository, ScanRepository, FindingRepository (Day 2, 4, 6, 11, 12)
 src/main/java/.../auth/                 JWT auth service, filter, controller, DTOs (Day 4)
 src/main/java/.../config/               SecurityConfig, AsyncConfig (Day 4, 12)

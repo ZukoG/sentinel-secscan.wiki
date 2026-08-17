@@ -33,10 +33,12 @@ history and score trends over time.
 
 ## Out of scope (v1)
 - Active or offensive scanning of any kind. Permanent, not a v1 limitation.
-- Domain ownership verification for registered websites (accepted risk, to be documented in the threat model).
+- Domain ownership verification for registered websites (accepted risk, documented as finding S-3 in [`docs/THREAT_MODEL.md`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/THREAT_MODEL.md)).
 - Admin/operator roles and multi-tenant organization accounts.
 - Real time or streaming scan progress.
-- Scanning targets on private or internal networks.
+- Scanning targets on private or internal networks (documented as
+  finding I-4 in `docs/THREAT_MODEL.md`, currently unmitigated rather
+  than actively enforced, see [Architecture](Architecture#threat-model)).
 
 ## Open questions
 None currently open. Both questions originally raised in `docs/SRS.md` are resolved, see below.

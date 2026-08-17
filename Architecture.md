@@ -79,15 +79,15 @@ is set explicitly since the workflow runs its own `mvnw compile` rather
 than CodeQL's autobuild.
 
 Dependency scanning deliberately deviates from the original build plan's
-literal wording ("OWASP dependency-check stages"), and this one was
-discussed with the user before assuming, not silently substituted. Full
-reasoning, alternatives considered, and consequences are written up
-properly as
+literal wording ("OWASP dependency-check stages"), a deviation worth
+writing up properly rather than substituting silently. Full reasoning,
+alternatives considered, and consequences are written up properly as
 [ADR 0001](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md),
 the short version: OWASP Dependency-Check needs a free NVD API key to run
-at a usable speed, unmetered it's severely rate-limited, and that's an
-account only the user can register. **Trivy** was chosen instead: no
-account needed, and just as legitimate and current a DevSecOps tool. It
+at a usable speed, unmetered it's severely rate-limited, and registering
+one is a manual, standalone step outside CI. **Trivy** was chosen
+instead: no account needed, and just as legitimate and current a
+DevSecOps tool. It
 scans the built Spring Boot fat jar rather than a bare `pom.xml`, so
 dependencies bundled transitively under `BOOT-INF/lib` are actually
 visible to the scanner, not just the ones declared directly.
@@ -576,3 +576,53 @@ orchestration, see [Scan lifecycle](#scan-lifecycle) above.
 
 See the [Requirements](Requirements) page for the SRS section this schema
 implements.
+
+## Threat model
+As of Day 15
+([PR #48](https://github.com/ZukoG/sentinel-secscan/pull/48)):
+[docs/THREAT_MODEL.md](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/THREAT_MODEL.md)
+walks all six STRIDE categories (Spoofing, Tampering, Repudiation,
+Information Disclosure, Denial of Service, Elevation of Privilege)
+against the real, as-built architecture described on this page, not a
+generic template, citing actual classes
+(`WebsiteService.validateUrl`, `SecurityConfig`, `AsyncConfig`,
+`ScannerSupport`, `application.properties`) rather than hypothetical
+ones. Severity reuses the same `Severity` scale already used for scan
+findings, applied here to the threat itself.
+
+It formalizes the domain ownership accepted risk already flagged on the
+[Requirements](Requirements) page's Out of Scope list, and surfaces one
+finding not previously written down anywhere: the scanner engine has no
+protection against being pointed at private or internal network targets
+(rated HIGH), since [website management](#website-management-api)'s URL
+validation only checks scheme, not destination. It also documents
+several other real, currently unmitigated gaps plainly rather than
+glossing over them: no TLS termination on the API in the current Docker
+Compose setup, the dev-only JWT secret fallback visible in a public
+repo, no rate limiting on the auth endpoints, and no audit trail. None
+of these are fixed as part of Day 15, each is tracked as its own future
+recommendation in the document's section 7, a documentation day
+formalizes and prioritizes gaps, it doesn't fix them all on the spot.
+
+## Architecture Decision Records
+As of Day 16
+([PR #51](https://github.com/ZukoG/sentinel-secscan/pull/51)), three
+more ADRs join
+[`0001`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0001-dependency-scanning-trivy-over-owasp-dependency-check.md)
+in [`docs/adr/`](https://github.com/ZukoG/sentinel-secscan/tree/main/docs/adr),
+each formalizing a decision already made and shipped earlier, not a
+hypothetical one:
+
+- [`0002`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0002-use-postgresql-as-the-primary-datastore.md):
+  PostgreSQL as the primary data store, over MySQL/MariaDB and H2,
+  decided Day 1.
+- [`0003`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0003-jwt-over-server-side-sessions.md):
+  JWT over server-side sessions, over Spring Session with a shared
+  store and third-party OAuth2/OIDC, decided Day 4. Its Consequences
+  section links forward to the threat model's finding on the JWT
+  secret's dev-only fallback, tying Day 15 and Day 16 together rather
+  than duplicating the reasoning.
+- [`0004`](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0004-strategy-pattern-for-the-scanner-engine.md):
+  the [Strategy pattern](#scanner-engine-design) used by the scanner
+  engine, over a monolithic method, Chain of Responsibility, and
+  Visitor, decided Day 7.
