@@ -134,6 +134,39 @@ authenticated principal either. This cost a real debugging session on Day
 4, caught only because the auth flow was tested against a live stack
 rather than assumed correct from a clean compile.
 
+## API documentation
+As of Day 17
+([PR #52](https://github.com/ZukoG/sentinel-secscan/pull/52)):
+[springdoc-openapi](https://springdoc.org/) generates the OpenAPI 3
+specification and serves Swagger UI straight from the existing
+controllers and DTOs at runtime (`GET /v3/api-docs`,
+`/swagger-ui/index.html`), no hand-maintained spec file to drift out of
+sync with the real API as endpoints change.
+[OpenApiConfig](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/config/OpenApiConfig.java)
+supplies the metadata springdoc can't infer on its own: the API's
+title/description, and a JWT bearer security scheme so Swagger UI's
+Authorize button can attach a token and actually exercise protected
+endpoints from the browser. `SecurityConfig` permits the docs and UI
+paths, they only describe the API's shape, not user data, every actual
+endpoint documented still enforces its own auth per the rules above.
+
+`AuthController`, `WebsiteController`, and `ScanController` all carry
+`@Tag`/`@Operation` annotations for readable descriptions in the
+generated spec. `AuthController`'s two public endpoints (register,
+login) override the global bearer requirement with an empty
+`@SecurityRequirements`, so the generated spec accurately shows they
+don't need a token, matching FR-1.3 rather than showing a misleading
+lock icon on the two endpoints that don't need one.
+
+Verified the generated spec directly rather than assuming the
+annotations worked: fetching `GET /v3/api-docs` with no auth confirmed
+register/login show `security: []` and every other endpoint inherits
+the global `bearerAuth` requirement, an exact match to what
+`SecurityConfig` actually enforces. The real auth flow (register,
+login, a protected endpoint with and without a token) was re-verified
+end to end via `docker compose` too, to confirm the new dependency and
+annotations changed nothing about actual request handling.
+
 ## Website management API
 As of Day 6:
 [WebsiteController](https://github.com/ZukoG/sentinel-secscan/blob/main/src/main/java/com/sentinel/secscan/website/WebsiteController.java)

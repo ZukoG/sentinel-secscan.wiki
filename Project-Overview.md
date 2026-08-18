@@ -36,7 +36,7 @@ docs/adr/                               Architecture Decision Records, 0001 to 0
 docs/                                   also planned: API docs, deployment guide (later weeks)
 src/main/java/.../domain/               core JPA entities, enums (incl. RiskRating), UserRepository, WebsiteRepository, ScanRepository, FindingRepository (Day 2, 4, 6, 11, 12)
 src/main/java/.../auth/                 JWT auth service, filter, controller, DTOs (Day 4)
-src/main/java/.../config/               SecurityConfig, AsyncConfig (Day 4, 12)
+src/main/java/.../config/               SecurityConfig, AsyncConfig, OpenApiConfig (Day 4, 12, 17)
 src/main/java/.../website/              website management controller, service, DTOs (Day 6)
 src/main/java/.../scanner/              ScanCheck, ScannerEngine, ScannerConfig, ScannerSupport, CheckResult (Day 7, 8)
 src/main/java/.../scanner/check/        all 6 passive checks (FR-3.2 complete): Https, SecurityHeaders, SslCertificate, Hsts, CookieSecurity, RedirectAnalysis (Day 7, 8, 9)

@@ -38,7 +38,7 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
 |---|---|---|---|
 | 15 | Threat model (STRIDE) | Cyber | Done, merged via [PR #48](https://github.com/ZukoG/sentinel-secscan/pull/48) |
 | 16 | Architecture Decision Records | Both | Done, merged via [PR #51](https://github.com/ZukoG/sentinel-secscan/pull/51) |
-| 17 | OpenAPI/Swagger documentation | Both | [#17](https://github.com/ZukoG/sentinel-secscan/issues/17) |
+| 17 | OpenAPI/Swagger documentation | Both | Done, merged via [PR #52](https://github.com/ZukoG/sentinel-secscan/pull/52) |
 | 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | [#18](https://github.com/ZukoG/sentinel-secscan/issues/18) |
 | 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | [#19](https://github.com/ZukoG/sentinel-secscan/issues/19) |
 | 20 | Roadmap, final README, demo script | Both | [#20](https://github.com/ZukoG/sentinel-secscan/issues/20) |
