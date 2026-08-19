@@ -48,7 +48,9 @@ src/                                    Spring Boot application (current, root-l
 infra/docker/Dockerfile                 multi-stage build, mvnw-based (Day 3)
 infra/docker-compose.yml                Postgres + app for local dev (Day 3)
 .github/workflows/ci.yml                build + test (Day 5), plus CodeQL + Trivy scanning (Day 10)
-infra/                                  Docker now, Terraform/k8s planned for later weeks
+infra/terraform/                        baseline ECR + RDS config, documentation grade, not applied live (Day 18)
+infra/k8s/                              baseline Deployment + Service manifests, documentation grade (Day 18)
+infra/README.md                         states plainly what's actually running versus documentation grade only (Day 18)
 ```
 
 ## Safety framing

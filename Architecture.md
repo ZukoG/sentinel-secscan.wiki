@@ -45,16 +45,68 @@ flowchart TB
     MON -.->|observes| App
 ```
 
-Of the infra layer, `DOCKER` and `CI` are implemented so far. As of Day 3,
+Of the infra layer, `DOCKER`, `CI`, `TF`, and `K8S` are implemented so
+far, `MON` is still just the target design (see the
+[Build Plan](Build-Plan) for when it lands). As of Day 3,
 [infra/docker/Dockerfile](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker/Dockerfile)
 (multi-stage, built with the repo's own `mvnw`) and
 [infra/docker-compose.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/docker-compose.yml)
 (Postgres 16 + the app) exist and are verified working:
 `docker compose up --build` boots both containers, and the Day 2 migration
-applies cleanly against the real database. `TF`, `K8S`, and `MON` are
-still just the target design, not yet built (see the
-[Build Plan](Build-Plan) for when each lands).
+applies cleanly against the real database. This remains the only piece
+of infra actually run and fully verified end to end, see
+[Infrastructure as Code](#infrastructure-as-code) below for the
+important distinction between this and `TF`/`K8S`.
 
+## Infrastructure as Code
+As of Day 18
+([PR #53](https://github.com/ZukoG/sentinel-secscan/pull/53)):
+baseline, **documentation-grade** Terraform and Kubernetes manifests,
+proving IaC/orchestration understanding for the Cloud Computing
+elective without needing a live AWS account or cluster, stated plainly
+in [infra/README.md](https://github.com/ZukoG/sentinel-secscan/blob/main/infra/README.md)
+rather than left implied. Unlike the Docker Compose setup above, none of
+this has actually been applied anywhere, that distinction matters and
+is called out explicitly rather than glossed over.
+
+[infra/terraform/](https://github.com/ZukoG/sentinel-secscan/tree/main/infra/terraform)
+(`main.tf`, `variables.tf`, `outputs.tf`) is scoped to what this
+project's own architecture actually needs, not a generic template: an
+ECR repository for the image `infra/docker/Dockerfile` already builds,
+and an RDS PostgreSQL instance matching the `postgres:16-alpine` engine
+already used locally. `db_password` has no default, must be supplied
+via `TF_VAR_db_password`, the same "no secrets committed to the repo"
+rule `application.properties` already follows for
+`sentinel.jwt.secret`. Deliberately excludes a from-scratch VPC and an
+EKS cluster, disproportionate additional state for a documentation-grade
+baseline. `terraform fmt`, `init`, and `validate` all pass against the
+real AWS provider (~> 5.0), verified with a real, locally installed
+Terraform CLI rather than assumed correct from hand-written HCL.
+
+[infra/k8s/](https://github.com/ZukoG/sentinel-secscan/tree/main/infra/k8s)
+(`deployment.yaml`, `service.yaml`) runs the same image on any
+Kubernetes cluster, not necessarily one Terraform itself provisioned.
+2 replicas is a direct, deliberate consequence of
+[ADR 0003](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/adr/0003-jwt-over-server-side-sessions.md)'s
+stateless API decision, costs nothing to be true since no shared
+session store exists to worry about. Readiness and liveness probes
+target `/v3/api-docs`,
+[public and unauthenticated since Day 17](#api-documentation), no new
+dependency like Spring Actuator needed just to have something to
+probe. Secrets are sourced from an out-of-band `sentinel-secrets`
+Secret that is not created or committed here, the concrete mitigation
+path for finding I-2 in [the threat model](#threat-model) (the JWT
+secret's dev-only fallback). The Service is `ClusterIP` only, no
+Ingress or TLS termination exists yet anywhere in this project (finding
+T-1 in the threat model), not solved here just to have something
+externally reachable.
+
+No live cluster existed to run `kubectl`'s own dry-run against (it
+needs a reachable API server even in client mode), so the manifests
+were parsed and structurally checked with PyYAML instead, and
+cross-checked by hand against the fields each resource actually needs.
+
+## CI/CD pipeline
 As of Day 5,
 [.github/workflows/ci.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/.github/workflows/ci.yml)
 runs a build stage and a test stage on every push to `main` and every PR
