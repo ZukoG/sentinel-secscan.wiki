@@ -32,7 +32,10 @@ for whether it's actually done yet.
 ## Week 3: Cloud, Threat Modeling, Docs, and a Working Demo (cloud-weighted)
 Reviewers are grading a working demo, not a finished enterprise product.
 This week is ordered so the app is demo ready by Day 19, with Days 20 to
-21 reserved purely for polish and the video.
+21 reserved purely for polish and the video. Day 19's own full
+end-to-end smoke test confirmed this held: register, add a website,
+scan, view findings, download the report, all still work on a clean
+checkout after 19 days of changes.
 
 | Day | Focus | Elective | Tracking |
 |---|---|---|---|
@@ -40,7 +43,7 @@ This week is ordered so the app is demo ready by Day 19, with Days 20 to
 | 16 | Architecture Decision Records | Both | Done, merged via [PR #51](https://github.com/ZukoG/sentinel-secscan/pull/51) |
 | 17 | OpenAPI/Swagger documentation | Both | Done, merged via [PR #52](https://github.com/ZukoG/sentinel-secscan/pull/52) |
 | 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | Done, merged via [PR #53](https://github.com/ZukoG/sentinel-secscan/pull/53) |
-| 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | [#19](https://github.com/ZukoG/sentinel-secscan/issues/19) |
+| 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | Done, merged via [PR #54](https://github.com/ZukoG/sentinel-secscan/pull/54) |
 | 20 | Roadmap, final README, demo script | Both | [#20](https://github.com/ZukoG/sentinel-secscan/issues/20) |
 | 21 | Record, upload, submit | Both | [#21](https://github.com/ZukoG/sentinel-secscan/issues/21) |
 

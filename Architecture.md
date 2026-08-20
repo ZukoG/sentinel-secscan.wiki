@@ -106,6 +106,50 @@ needs a reachable API server even in client mode), so the manifests
 were parsed and structurally checked with PyYAML instead, and
 cross-checked by hand against the fields each resource actually needs.
 
+## Deployment, cloud architecture, and monitoring
+As of Day 19
+([PR #54](https://github.com/ZukoG/sentinel-secscan/pull/54)), three
+documents in `docs/` round out the Cloud Computing elective's paper
+trail, each written to stand on its own for anyone reviewing `infra/`
+without also reading `backend/`-side detail:
+
+- [docs/CLOUD_ARCHITECTURE.md](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/CLOUD_ARCHITECTURE.md):
+  states plainly, in a table, which parts of the stack are actually
+  live and verified (Docker Compose, this local dev setup) versus
+  documentation grade only (the Terraform and Kubernetes work from
+  [Infrastructure as Code](#infrastructure-as-code) above). Includes a
+  target architecture diagram with the still-missing pieces (an
+  Ingress/TLS layer, a CI deploy stage) drawn as dotted lines rather
+  than implied complete, and a section mapping specific
+  [threat model](#threat-model) findings (T-1, I-2, D-1) to exactly
+  which piece of the cloud architecture would close each one.
+- [docs/DEPLOYMENT.md](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/DEPLOYMENT.md):
+  concrete steps for both deployment modes, an environment variable
+  reference table, and the results of Day 19's own full end-to-end
+  smoke test, see below.
+- [docs/MONITORING.md](https://github.com/ZukoG/sentinel-secscan/blob/main/docs/MONITORING.md):
+  a monitoring *plan*, not implemented monitoring, no live
+  infrastructure exists to monitor yet. Covers what already exists
+  (application logs, the `/v3/api-docs` health signal reused from
+  [API documentation](#api-documentation), CI-level checks) versus what
+  a real deployment still needs (Actuator-based health checks, metrics,
+  log aggregation, alerting, an audit trail), each gap tied back to a
+  specific threat model finding rather than restated as new
+  information, and deliberately not implemented today, matching the
+  same "no new dependency without a reason tied to actual work" rule
+  this project has followed throughout.
+
+**Smoke test:** the same day, the full flow was run start to finish on
+a genuinely clean stack (`docker compose down -v`, then a fresh
+`--build`), the last check of core functionality before demo prep:
+register, log in, add a website, trigger a scan, poll to completion,
+download the PDF report. Every step passed with real captured output,
+score 50 and risk `HIGH` against `https://example.com`, the same result
+this exact target has produced consistently since Day 12, confirming
+nothing regressed across 19 days of changes on top of the same passive
+check logic. No bugs found, no fixes needed. The full test suite was
+also re-run against the same live Postgres: pass.
+
 ## CI/CD pipeline
 As of Day 5,
 [.github/workflows/ci.yml](https://github.com/ZukoG/sentinel-secscan/blob/main/.github/workflows/ci.yml)
