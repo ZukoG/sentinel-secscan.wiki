@@ -44,7 +44,7 @@ checkout after 19 days of changes.
 | 17 | OpenAPI/Swagger documentation | Both | Done, merged via [PR #52](https://github.com/ZukoG/sentinel-secscan/pull/52) |
 | 18 | Terraform + Kubernetes manifests (documentation grade) | Cloud | Done, merged via [PR #53](https://github.com/ZukoG/sentinel-secscan/pull/53) |
 | 19 | Deployment guide, cloud architecture doc, monitoring plan, full smoke test | Cloud | Done, merged via [PR #54](https://github.com/ZukoG/sentinel-secscan/pull/54) |
-| 20 | Roadmap, final README, demo script | Both | [#20](https://github.com/ZukoG/sentinel-secscan/issues/20) |
+| 20 | Roadmap, final README, demo script | Both | Done, merged via [PR #55](https://github.com/ZukoG/sentinel-secscan/pull/55); [v1.0.0](https://github.com/ZukoG/sentinel-secscan/releases/tag/v1.0.0) tagged |
 | 21 | Record, upload, submit | Both | [#21](https://github.com/ZukoG/sentinel-secscan/issues/21) |
 
 ## Notes
