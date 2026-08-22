@@ -37,7 +37,6 @@ docs/CLOUD_ARCHITECTURE.md              target cloud architecture, live-versus-d
 docs/DEPLOYMENT.md                      deployment steps for both modes, plus smoke test results (Day 19)
 docs/MONITORING.md                      monitoring plan, what exists versus what a real deployment still needs (Day 19)
 docs/ROADMAP.md                         v1.0.0 scope and prioritized future work (Day 20)
-docs/DEMO_SCRIPT.md                     timed script for the Day 21 demo recording (Day 20)
 src/main/java/.../domain/               core JPA entities, enums (incl. RiskRating), UserRepository, WebsiteRepository, ScanRepository, FindingRepository (Day 2, 4, 6, 11, 12)
 src/main/java/.../auth/                 JWT auth service, filter, controller, DTOs (Day 4)
 src/main/java/.../config/               SecurityConfig, AsyncConfig, OpenApiConfig (Day 4, 12, 17)
